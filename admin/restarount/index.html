@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ панель заведений</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🍔 Uzum Tezkor</h2>
+                <p>Панель управления</p>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="active">
+                        <a href="#" data-section="restaurants">
+                            <span class="icon">🏪</span>
+                            Заведения
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-section="dishes">
+                            <span class="icon">🍽️</span>
+                            Блюда
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-section="dish-categories">
+                            <span class="icon">🏷️</span>
+                            Категории блюд
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-section="addresses">
+                            <span class="icon">📍</span>
+                            Адреса
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-section="orders">
+                            <span class="icon">📋</span>
+                            Заказы
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-section="profile">
+                            <span class="icon">👤</span>
+                            Профиль
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <a href="#" class="logout-btn">Выйти</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>Управление заведениями</h1>
+                <div class="header-actions">
+                    <button class="btn-primary" onclick="showAddRestaurantModal()">
+                        + Добавить заведение
+                    </button>
+                </div>
+            </header>
+
+            <!-- Restaurants Section -->
+            <section id="restaurants" class="content-section active">
+                <div class="section-actions">
+                    <div class="search-bar">
+                        <input type="text" placeholder="Поиск заведений..." id="restaurantSearch">
+                        <select id="cityFilter">
+                            <option value="">Все города</option>
+                            <option value="tashkent">Ташкент</option>
+                            <option value="samarkand">Самарканд</option>
+                            <option value="bukhara">Бухара</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="restaurants-grid" id="restaurantsGrid">
+                    <!-- Restaurant cards will be inserted here -->
+                </div>
+            </section>
+
+            <!-- Dishes Section -->
+            <section id="dishes" class="content-section">
+                <header class="section-header">
+                    <h2>Управление блюдами</h2>
+                    <button class="btn-primary" onclick="showAddDishModal()">+ Добавить блюдо</button>
+                </header>
+
+                <div class="dishes-container">
+                    <div class="restaurant-selector">
+                        <label>Выберите заведение:</label>
+                        <select id="restaurantForDishes">
+                            <option value="">Выберите заведение</option>
+                        </select>
+                    </div>
+
+                    <div class="dishes-grid" id="dishesGrid">
+                        <!-- Dishes will be inserted here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dish Categories Section -->
+            <section id="dish-categories" class="content-section">
+                <header class="section-header">
+                    <h2>Управление категориями блюд</h2>
+                    <button class="btn-primary" onclick="showAddDishCategoryModal()">+ Добавить категорию</button>
+                </header>
+
+                <div class="dish-categories-container">
+                    <div class="restaurant-selector">
+                        <label>Выберите заведение:</label>
+                        <select id="restaurantForDishCategories">
+                            <option value="">Выберите заведение</option>
+                        </select>
+                    </div>
+
+                    <div class="dish-categories-grid" id="dishCategoriesGrid">
+                        <!-- Dish categories will be inserted here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Addresses Section -->
+            <section id="addresses" class="content-section">
+                <header class="section-header">
+                    <h2>Управление адресами</h2>
+                    <button class="btn-primary" onclick="showAddAddressModal()">+ Добавить адрес</button>
+                </header>
+
+                <div class="addresses-container">
+                    <div class="restaurant-selector">
+                        <label>Выберите заведение:</label>
+                        <select id="restaurantForAddresses">
+                            <option value="">Выберите заведение</option>
+                        </select>
+                    </div>
+
+                    <div class="addresses-list" id="addressesList">
+                        <!-- Addresses will be inserted here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Orders Section -->
+            <section id="orders" class="content-section">
+                <header class="section-header">
+                    <h2>Управление заказами</h2>
+                </header>
+
+                <div class="orders-filters">
+                    <select id="orderStatus">
+                        <option value="">Все статусы</option>
+                        <option value="pending">Ожидает</option>
+                        <option value="preparing">Готовится</option>
+                        <option value="ready">Готов</option>
+                        <option value="delivering">Доставляется</option>
+                        <option value="completed">Завершен</option>
+                    </select>
+                    <input type="date" id="orderDate">
+                </div>
+
+                <div class="orders-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Клиент</th>
+                                <th>Заведение</th>
+                                <th>Сумма</th>
+                                <th>Статус</th>
+                                <th>Время</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody">
+                            <!-- Orders will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Profile Section -->
+            <section id="profile" class="content-section">
+                <header class="section-header">
+                    <h2>Профиль администратора</h2>
+                </header>
+
+                <div class="profile-form">
+                    <div class="form-group">
+                        <label>ФИО</label>
+                        <input type="text" value="Администратор Системы" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" value="admin@uzumtezkor.uz" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон</label>
+                        <input type="tel" value="+998 90 123 45 67" readonly>
+                    </div>
+                    <button class="btn-secondary">Изменить пароль</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Restaurant Modal -->
+    <div id="addRestaurantModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавить заведение</h3>
+                <button class="close-btn" onclick="closeModal('addRestaurantModal')">&times;</button>
+            </div>
+            <form id="addRestaurantForm">
+                <div class="form-group">
+                    <label>Название заведения</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>Тип заведения</label>
+                    <select name="type" required>
+                        <option value="">Выберите тип</option>
+                        <option value="restaurant">Ресторан</option>
+                        <option value="cafe">Кафе</option>
+                        <option value="fastfood">Быстрое питание</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Город</label>
+                    <select name="city" required>
+                        <option value="">Выберите город</option>
+                        <option value="tashkent">Ташкент</option>
+                        <option value="samarkand">Самарканд</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Описание</label>
+                    <textarea name="description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Логотип</label>
+                    <input type="file" name="logo" accept="image/*">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('addRestaurantModal')">Отмена</button>
+                    <button type="submit" class="btn-primary">Добавить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Dish Modal -->
+    <div id="addDishModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавить блюдо</h3>
+                <button class="close-btn" onclick="closeModal('addDishModal')">&times;</button>
+            </div>
+            <form id="addDishForm">
+                <div class="form-group">
+                    <label>Название блюда</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>Категория</label>
+                    <select name="category" required>
+                        <option value="">Выберите категорию</option>
+                        <option value="main">Основные блюда</option>
+                        <option value="appetizer">Закуски</option>
+                        <option value="dessert">Десерты</option>
+                        <option value="drink">Напитки</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Цена</label>
+                    <input type="number" name="price" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Описание</label>
+                    <textarea name="description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Фото</label>
+                    <input type="file" name="image" accept="image/*">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('addDishModal')">Отмена</button>
+                    <button type="submit" class="btn-primary">Добавить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Dish Modal -->
+    <div id="editDishModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Редактировать блюдо</h3>
+                <button class="close-btn" onclick="closeModal('editDishModal')">&times;</button>
+            </div>
+            <form id="editDishForm">
+                <input type="hidden" id="editDishId" name="dishId">
+                
+                <div class="form-group">
+                    <label>Название блюда</label>
+                    <input type="text" id="editDishName" name="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Категория</label>
+                    <select id="editDishCategory" name="category" required>
+                        <option value="">Выберите категорию</option>
+                        <option value="main">Основные блюда</option>
+                        <option value="appetizer">Закуски</option>
+                        <option value="dessert">Десерты</option>
+                        <option value="drink">Напитки</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Цена</label>
+                    <input type="number" id="editDishPrice" name="price" step="0.01" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Описание</label>
+                    <textarea id="editDishDescription" name="description" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Фотографии блюда</label>
+                    <div class="image-upload-container">
+                        <div class="current-images" id="currentDishImages">
+                            <!-- Current images will be shown here -->
+                        </div>
+                        <div class="image-upload-area">
+                            <input type="file" id="editDishImages" name="images" accept="image/*" multiple>
+                            <label for="editDishImages" class="upload-btn">
+                                <span class="upload-icon">📷</span>
+                                <span>Добавить фотографии</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('editDishModal')">Отмена</button>
+                    <button type="submit" class="btn-primary">Сохранить изменения</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Address Modal -->
+    <div id="addAddressModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавить адрес</h3>
+                <button class="close-btn" onclick="closeModal('addAddressModal')">&times;</button>
+            </div>
+            <form id="addAddressForm">
+                <div class="form-group">
+                    <label>Адрес</label>
+                    <input type="text" name="address" required placeholder="Улица, дом, квартира">
+                </div>
+                <div class="form-group">
+                    <label>Широта</label>
+                    <input type="number" name="latitude" step="0.000001" required>
+                </div>
+                <div class="form-group">
+                    <label>Долгота</label>
+                    <input type="number" name="longitude" step="0.000001" required>
+                </div>
+                <div class="form-group">
+                    <label>Район</label>
+                    <input type="text" name="district" required>
+                </div>
+                <div class="form-group">
+                    <label>Время доставки</label>
+                    <input type="number" name="deliveryTime" min="10" max="120" required placeholder="минут">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('addAddressModal')">Отмена</button>
+                    <button type="submit" class="btn-primary">Добавить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Dish Category Modal -->
+    <div id="addDishCategoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавить категорию блюд</h3>
+                <button class="close-btn" onclick="closeModal('addDishCategoryModal')">&times;</button>
+            </div>
+            <form id="addDishCategoryForm">
+                <div class="form-group">
+                    <label>Название категории</label>
+                    <input type="text" name="name" required placeholder="Введите название категории">
+                </div>
+                <div class="form-group">
+                    <label>Описание</label>
+                    <textarea name="description" rows="3" placeholder="Описание категории"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Иконка (emoji)</label>
+                    <input type="text" name="icon" placeholder="🍔" maxlength="2">
+                </div>
+                <div class="form-group">
+                    <label>Порядок отображения</label>
+                    <input type="number" name="sort_order" min="0" value="0" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label>Статус</label>
+                    <select name="is_active" required>
+                        <option value="true">Активна</option>
+                        <option value="false">Неактивна</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('addDishCategoryModal')">Отмена</button>
+                    <button type="submit" class="btn-primary">Добавить категорию</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="admin-api.js"></script>
+</body>
+</html>
+</html>

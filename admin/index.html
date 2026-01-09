@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ страница - Рестораны</title>
+    <link rel="stylesheet" href="admin-style.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Header -->
+        <header class="admin-header">
+            <div class="header-content">
+                <h1>🍔 Управление ресторанами</h1>
+                <div class="header-actions">
+                    <button class="btn-logout" onclick="logout()">Выйти</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Search and Filter -->
+        <section class="search-section">
+            <div class="tab-navigation">
+                <button class="tab-btn active" onclick="switchTab('restaurants')" data-tab="restaurants">
+                    <span class="tab-icon">🏪</span>
+                    Рестораны
+                </button>
+                <button class="tab-btn" onclick="switchTab('categories')" data-tab="categories">
+                    <span class="tab-icon">🏷️</span>
+                    Категории
+                </button>
+                <button class="tab-btn" onclick="switchTab('couriers')" data-tab="couriers">
+                    <span class="tab-icon">🛵</span>
+                    Курьеры
+                </button>
+            </div>
+            
+            <div class="search-container" id="restaurantSearchContainer">
+                <input type="text" id="searchInput" placeholder="Поиск ресторанов по названию или городу...">
+                <select id="cityFilter">
+                    <option value="">Все города</option>
+                    <option value="tashkent">Ташкент</option>
+                    <option value="samarkand">Самарканд</option>
+                    <option value="bukhara">Бухара</option>
+                    <option value="andijan">Андижан</option>
+                    <option value="namangan">Наманган</option>
+                    <option value="fergana">Фергана</option>
+                </select>
+                <button class="btn-search" onclick="filterRestaurants()">Поиск</button>
+            </div>
+        </section>
+
+        <!-- Statistics -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🏪</div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="totalRestaurants">0</div>
+                        <div class="stat-label">Всего ресторанов</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🍽️</div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="totalDishes">0</div>
+                        <div class="stat-label">Всего блюд</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="totalOrders">0</div>
+                        <div class="stat-label">Всего заказов</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⭐</div>
+                    <div class="stat-info">
+                        <div class="stat-number" id="avgRating">0</div>
+                        <div class="stat-label">Средний рейтинг</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Restaurants Grid -->
+        <main class="restaurants-section" id="restaurantsSection">
+            <div class="restaurants-header">
+                <h2>Список ресторанов</h2>
+                <div class="view-toggle">
+                    <button class="view-btn active" onclick="setView('grid')" data-view="grid">Сетка</button>
+                    <button class="view-btn" onclick="setView('list')" data-view="list">Список</button>
+                </div>
+            </div>
+
+            <div class="restaurants-container" id="restaurantsContainer">
+                <!-- Restaurant cards will be inserted here -->
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="empty-icon">🍔</div>
+                <h3>Рестораны не найдены</h3>
+                <p>Попробуйте изменить параметры поиска или добавьте новый ресторан</p>
+                <button class="btn-add" onclick="showAddRestaurantModal()">+ Добавить первый ресторан</button>
+            </div>
+        </main>
+
+        <!-- Categories Section -->
+        <main class="categories-section" id="categoriesSection" style="display: none;">
+            <div class="categories-header">
+                <h2>Управление категориями</h2>
+                <div class="category-filters">
+                    <select id="categoryStatusFilter">
+                        <option value="">Все статусы</option>
+                        <option value="true">Активные</option>
+                        <option value="false">Неактивные</option>
+                    </select>
+                    <button class="btn-add" onclick="showAddCategoryModal()">+ Добавить категорию</button>
+                </div>
+            </div>
+
+            <div class="categories-grid" id="categoriesContainer">
+                <!-- Category cards will be inserted here -->
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="categoriesEmptyState" style="display: none;">
+                <div class="empty-icon">🏷️</div>
+                <h3>Категории не найдены</h3>
+                <p>Попробуйте изменить параметры фильтрации или добавьте новую категорию</p>
+                <button class="btn-add" onclick="showAddCategoryModal()">+ Добавить первую категорию</button>
+            </div>
+        </main>
+
+        <!-- Couriers Section -->
+        <main class="couriers-section" id="couriersSection" style="display: none;">
+            <div class="couriers-header">
+                <h2>Список курьеров</h2>
+                <div class="courier-filters">
+                    <select id="courierStatusFilter">
+                        <option value="">Все статусы</option>
+                        <option value="available">Доступен</option>
+                        <option value="to_restaurant">В пути до заведения</option>
+                        <option value="waiting_pickup">В ожидании выдачи</option>
+                        <option value="to_client">В пути до клиента</option>
+                        <option value="waiting_delivery">В ожидании приема доставки</option>
+                    </select>
+                    <select id="courierVehicleFilter">
+                        <option value="">Все типы транспорта</option>
+                        <option value="car">Машина</option>
+                        <option value="bike">Велосипед</option>
+                        <option value="scooter">Самокат</option>
+                        <option value="walking">Пешком</option>
+                    </select>
+                    <button class="btn-add" onclick="showAddCourierModal()">+ Добавить курьера</button>
+                </div>
+            </div>
+
+            <div class="couriers-grid" id="couriersContainer">
+                <!-- Courier cards will be inserted here -->
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="couriersEmptyState" style="display: none;">
+                <div class="empty-icon">🛵</div>
+                <h3>Курьеры не найдены</h3>
+                <p>Попробуйте изменить параметры фильтрации или добавьте нового курьера</p>
+                <button class="btn-add" onclick="showAddCourierModal()">+ Добавить первого курьера</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Restaurant Modal -->
+    <div id="addRestaurantModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавить ресторан</h3>
+                <button class="close-btn" onclick="closeModal('addRestaurantModal')">&times;</button>
+            </div>
+            <form id="addRestaurantForm">
+                <div class="form-group">
+                    <label>Название ресторана</label>
+                    <input type="text" name="name" required placeholder="Введите название">
+                </div>
+                <div class="form-group">
+                    <label>Тип заведения</label>
+                    <select name="type" required>
+                        <option value="">Выберите тип</option>
+                        <option value="restaurant">Ресторан</option>
+                        <option value="cafe">Кафе</option>
+                        <option value="fastfood">Быстрое питание</option>
+                        <option value="bakery">Пекарня</option>
+                        <option value="coffee">Кофейня</option>
+                        <option value="bar">Бар</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Город</label>
+                    <select name="city" required>
+                        <option value="">Выберите город</option>
+                        <option value="tashkent">Ташкент</option>
+                        <option value="samarkand">Самарканд</option>
+                        <option value="bukhara">Бухара</option>
+                        <option value="andijan">Андижан</option>
+                        <option value="namangan">Наманган</option>
+                        <option value="fergana">Фергана</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Адрес</label>
+                    <input type="text" name="address" placeholder="Введите адрес">
+                </div>
+                <div class="form-group">
+                    <label>Телефон</label>
+                    <input type="tel" name="phone" placeholder="+998 XX XXX XX XX">
+                </div>
+                <div class="form-group">
+                    <label>Описание</label>
+                    <textarea name="description" rows="3" placeholder="Описание ресторана"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Логотип</label>
+                    <input type="file" name="logo" accept="image/*">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModal('addRestaurantModal')">Отмена</button>
+                    <button type="submit" class="btn-primary">Добавить ресторан</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h3>Подтверждение удаления</h3>
+                <button class="close-btn" onclick="closeModal('deleteModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Вы уверены, что хотите удалить этот ресторан?</p>
+                <p class="warning">⚠️ Это действие нельзя будет отменить</p>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn-cancel" onclick="closeModal('deleteModal')">Отмена</button>
+                <button type="button" class="btn-danger" onclick="confirmDelete()">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Courier Modal -->
+    <div id="addCourierModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавить курьера</h3>
+                <button class="close-btn" onclick="closeModal('addCourierModal')">&times;</button>
+            </div>
+            <form id="addCourierForm">
+                <div class="form-group">
+                    <label>Имя курьера</label>
+                    <input type="text" name="name" required placeholder="Введите имя курьера">
+                </div>
+                <div class="form-group">
+                    <label>Телефон</label>
+                    <input type="tel" name="phone" required placeholder="+998 XX XXX XX XX">
+                </div>
+                <div class="form-group">
+                    <label>Тип транспорта</label>
+                    <select name="vehicle_type" required>
+                        <option value="">Выберите тип транспорта</option>
+                        <option value="car">Машина</option>
+                        <option value="bike">Велосипед</option>
+                        <option value="scooter">Самокат</option>
+                        <option value="walking">Пешком</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Номер автомобиля (если применимо)</label>
+                    <input type="text" name="license_plate" placeholder="A123BC">
+                </div>
+                <div class="form-group">
+                    <label>Начальный рейтинг</label>
+                    <input type="number" name="rating" min="1" max="5" step="0.1" value="5.0" placeholder="5.0">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModal('addCourierModal')">Отмена</button>
+                    <button type="submit" class="btn-primary">Добавить курьера</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div id="addCategoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавить категорию</h3>
+                <button class="close-btn" onclick="closeModal('addCategoryModal')">&times;</button>
+            </div>
+            <form id="addCategoryForm">
+                <div class="form-group">
+                    <label>Название категории</label>
+                    <input type="text" name="name" required placeholder="Введите название категории">
+                </div>
+                <div class="form-group">
+                    <label>Описание</label>
+                    <textarea name="description" rows="3" placeholder="Описание категории"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Иконка категории</label>
+                    <input type="file" name="icon" accept="image/*" id="categoryIconInput">
+                    <div id="iconPreview" style="margin-top: 10px; display: none;">
+                        <img id="previewImage" style="max-width: 100px; max-height: 100px; border-radius: 8px;" alt="Preview">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Статус</label>
+                    <select name="is_active" required>
+                        <option value="true">Активна</option>
+                        <option value="false">Неактивна</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModal('addCategoryModal')">Отмена</button>
+                    <button type="submit" class="btn-primary">Добавить категорию</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="admin-script.js"></script>
+</body>
+</html>
