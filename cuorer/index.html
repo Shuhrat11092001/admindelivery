@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Курьер - Заказы</title>
+    <link rel="stylesheet" href="courier.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="courier-app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="courier-info">
+                    <div class="courier-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="courier-details">
+                        <h3>Ахмад Каримов</h3>
+                        <div class="rating">
+                            <i class="fas fa-star"></i>
+                            <span>4.8</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge">3</span>
+                    </button>
+                    <button class="menu-btn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Status Bar -->
+            <div class="status-bar">
+                <div class="status-item active" data-status="available">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Доступен</span>
+                </div>
+                <div class="status-item" data-status="busy">
+                    <i class="fas fa-clock"></i>
+                    <span>Занят</span>
+                </div>
+                <div class="status-item" data-status="offline">
+                    <i class="fas fa-moon"></i>
+                    <span>Офлайн</span>
+                </div>
+            </div>
+
+            <!-- Map Container -->
+            <div class="map-section">
+                <div id="map"></div>
+                <div class="map-controls">
+                    <button class="map-btn" id="centerMap">
+                        <i class="fas fa-crosshairs"></i>
+                    </button>
+                    <button class="map-btn" id="toggleMapStyle">
+                        <i class="fas fa-layer-group"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Current Order -->
+            <div class="current-order" id="currentOrder" style="display: none;">
+                <div class="order-header">
+                    <h4>Текущий заказ</h4>
+                    <span class="order-status">В пути к ресторану</span>
+                </div>
+                <div class="order-route">
+                    <div class="route-point">
+                        <div class="point-icon restaurant">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <div class="point-info">
+                            <h5>EVOS</h5>
+                            <p>ул. Амира Темура, 15</p>
+                            <small>Забрать до 14:30</small>
+                        </div>
+                    </div>
+                    <div class="route-line"></div>
+                    <div class="route-point">
+                        <div class="point-icon customer">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <div class="point-info">
+                            <h5>Клиент</h5>
+                            <p>ул. Буюк Ипак Йули, 45</p>
+                            <small>Доставить до 15:00</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="order-actions">
+                    <button class="btn btn-outline">
+                        <i class="fas fa-phone"></i>
+                        Позвонить
+                    </button>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-check"></i>
+                        Прибыл в ресторан
+                    </button>
+                </div>
+            </div>
+
+            <!-- Available Orders -->
+            <div class="orders-section">
+                <div class="section-header">
+                    <h4>Доступные заказы</h4>
+                    <button class="filter-btn">
+                        <i class="fas fa-filter"></i>
+                    </button>
+                </div>
+                <div class="orders-list" id="ordersList">
+                    <!-- Order Cards -->
+                    <div class="order-card">
+                        <div class="order-header">
+                            <div class="order-info">
+                                <span class="order-id">#1234</span>
+                                <span class="order-time">14:25</span>
+                            </div>
+                            <div class="order-amount">45 000 сум</div>
+                        </div>
+                        <div class="order-route-info">
+                            <div class="route-point-mini">
+                                <i class="fas fa-store"></i>
+                                <span>Milliy Taom (2.3 км)</span>
+                            </div>
+                            <div class="route-point-mini">
+                                <i class="fas fa-home"></i>
+                                <span>ул. Шахрисабз, 22 (4.1 км)</span>
+                            </div>
+                        </div>
+                        <div class="order-footer">
+                            <div class="order-details">
+                                <span class="delivery-time">25-30 мин</span>
+                                <span class="payment-type">Карта</span>
+                            </div>
+                            <button class="btn btn-accept">Принять</button>
+                        </div>
+                    </div>
+
+                    <div class="order-card">
+                        <div class="order-header">
+                            <div class="order-info">
+                                <span class="order-id">#1235</span>
+                                <span class="order-time">14:30</span>
+                            </div>
+                            <div class="order-amount">32 000 сум</div>
+                        </div>
+                        <div class="order-route-info">
+                            <div class="route-point-mini">
+                                <i class="fas fa-store"></i>
+                                <span>Burger King (1.8 км)</span>
+                            </div>
+                            <div class="route-point-mini">
+                                <i class="fas fa-home"></i>
+                                <span>проспект Мира, 10 (3.2 км)</span>
+                            </div>
+                        </div>
+                        <div class="order-footer">
+                            <div class="order-details">
+                                <span class="delivery-time">20-25 мин</span>
+                                <span class="payment-type">Наличные</span>
+                            </div>
+                            <button class="btn btn-accept">Принять</button>
+                        </div>
+                    </div>
+
+                    <div class="order-card priority">
+                        <div class="priority-badge">
+                            <i class="fas fa-fire"></i>
+                            Срочный
+                        </div>
+                        <div class="order-header">
+                            <div class="order-info">
+                                <span class="order-id">#1236</span>
+                                <span class="order-time">14:35</span>
+                            </div>
+                            <div class="order-amount">28 000 сум</div>
+                        </div>
+                        <div class="order-route-info">
+                            <div class="route-point-mini">
+                                <i class="fas fa-store"></i>
+                                <span>Лаваш (0.9 км)</span>
+                            </div>
+                            <div class="route-point-mini">
+                                <i class="fas fa-home"></i>
+                                <span>ул. М. Азама, 34 (2.1 км)</span>
+                            </div>
+                        </div>
+                        <div class="order-footer">
+                            <div class="order-details">
+                                <span class="delivery-time">15-20 мин</span>
+                                <span class="payment-type">Карта</span>
+                            </div>
+                            <button class="btn btn-accept">Принять</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active">
+                <i class="fas fa-home"></i>
+                <span>Главная</span>
+            </button>
+            <button class="nav-item">
+                <i class="fas fa-history"></i>
+                <span>История</span>
+            </button>
+            <button class="nav-item">
+                <i class="fas fa-wallet"></i>
+                <span>Баланс</span>
+            </button>
+            <button class="nav-item">
+                <i class="fas fa-user"></i>
+                <span>Профиль</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="courier.js"></script>
+</body>
+</html>
