@@ -2,7 +2,7 @@
 let restaurants = [
     {
         id: 1,
-        name: "Uzum Tezkor Main",
+        name: "osh",
         type: "restaurant",
         city: "tashkent",
         address: "ул. Амира Темура, 15",
@@ -15,7 +15,7 @@ let restaurants = [
     },
     {
         id: 2,
-        name: "Uzum Cafe",
+        name: "Beshqozon",
         type: "cafe",
         city: "samarkand",
         address: "ул. Регистан, 8",
@@ -28,7 +28,7 @@ let restaurants = [
     },
     {
         id: 3,
-        name: "Uzum Fast Food",
+        name: "Restoran",
         type: "fastfood",
         city: "bukhara",
         address: "ул. Бахоуддин Накшбанди, 12",
